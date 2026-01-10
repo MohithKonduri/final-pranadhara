@@ -29,14 +29,14 @@ export default function About() {
               <div>
                 <h2 className="text-3xl font-bold mb-6">About NSS</h2>
                 <p className="text-muted-foreground mb-4">
-                  The National Service Scheme (NSS) is a voluntary service program that aims to develop students' 
-                  personality through community service. NSS volunteers work towards the welfare of society and 
+                  The National Service Scheme (NSS) is a voluntary service program that aims to develop students&apos;
+                  personality through community service. NSS volunteers work towards the welfare of society and
                   contribute to nation-building through various social service activities.
                 </p>
                 <p className="text-muted-foreground mb-4">
-                  Our mission is to create awareness about voluntary blood donation and establish a robust network 
-                  of blood donors within our college community. We believe that every drop of blood can save a life, 
-                  and we're committed to making blood donation accessible and convenient.
+                  Our mission is to create awareness about voluntary blood donation and establish a robust network
+                  of blood donors within our college community. We believe that every drop of blood can save a life,
+                  and we&apos;re committed to making blood donation accessible and convenient.
                 </p>
                 <p className="text-muted-foreground">
                   Through our platform, we connect donors with those in need, manage donor availability, and respond to
@@ -164,8 +164,8 @@ export default function About() {
             <div className="max-w-2xl mx-auto text-center">
               <h2 className="text-3xl font-bold mb-6">Join hands with us to save lives</h2>
               <p className="text-lg text-muted-foreground mb-8">
-                Become a part of our life-saving mission. Register as a blood donor today and make a difference 
-                in someone's life.
+                Become a part of our life-saving mission. Register as a blood donor today and make a difference
+                in someone&apos;s life.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <Button size="lg" asChild>
@@ -190,7 +190,7 @@ export default function About() {
               </p>
               <p className="text-muted-foreground">
                 Our team of passionate volunteers works tirelessly to ensure that blood donation is accessible to
-                everyone in our college community. We believe in the power of unity and service to make a positive 
+                everyone in our college community. We believe in the power of unity and service to make a positive
                 impact on society.
               </p>
             </div>

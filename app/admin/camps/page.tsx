@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminMobileNav } from "@/components/admin-mobile-nav"
@@ -57,20 +57,7 @@ export default function CampsPage() {
         status: "upcoming" as Camp["status"],
     })
 
-    useEffect(() => {
-        const adminSession = localStorage.getItem("adminSession")
-        if (!adminSession) {
-            router.push("/admin/login")
-            return
-        }
-        fetchCamps()
-    }, [router])
-
-    useEffect(() => {
-        filterCamps()
-    }, [camps, filterStatus, filterDistrict])
-
-    const fetchCamps = async () => {
+    const fetchCamps = useCallback(async () => {
         try {
             const campsSnapshot = await getDocs(collection(db, "camps"))
             const campsData = campsSnapshot.docs.map((doc) => ({
@@ -86,9 +73,9 @@ export default function CampsPage() {
         } finally {
             setLoading(false)
         }
-    }
+    }, [])
 
-    const filterCamps = () => {
+    const filterCamps = useCallback(() => {
         let filtered = [...camps]
 
         if (filterStatus !== "all") {
@@ -100,7 +87,20 @@ export default function CampsPage() {
         }
 
         setFilteredCamps(filtered)
-    }
+    }, [camps, filterStatus, filterDistrict])
+
+    useEffect(() => {
+        const adminSession = localStorage.getItem("adminSession")
+        if (!adminSession) {
+            router.push("/admin/login")
+            return
+        }
+        fetchCamps()
+    }, [router, fetchCamps])
+
+    useEffect(() => {
+        filterCamps()
+    }, [camps, filterStatus, filterDistrict, filterCamps])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()

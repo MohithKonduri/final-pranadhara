@@ -107,6 +107,7 @@ export function parseCampsData(rows: any[][]): any[] {
             organizer: "NSS Pranadhara",
             contact: "",
             imageUrl: formatGoogleDriveUrl(photos[index]) || "/placeholder-camp.svg",
+            gallery: [], // Horizontal format doesn't natively support multiple gallery photos yet
             status: "upcoming"
         })).filter(camp => camp.name && camp.name.trim() !== "" && !hasLink(camp.name));
     }
@@ -115,19 +116,49 @@ export function parseCampsData(rows: any[][]): any[] {
     const startRow = (rows[0][0] === "Name") ? 1 : 0;
     const dataRows = rows.slice(startRow);
 
-    return dataRows.map((row, index) => ({
-        id: `camp-v-${index}`,
-        name: row[0] || "",
-        location: row[1] || "",
-        district: row[2] || "",
-        date: row[3] || "",
-        time: row[4] || "",
-        description: row[5] || "",
-        organizer: row[6] || "",
-        contact: row[7] || "",
-        imageUrl: formatGoogleDriveUrl(row[8]) || "/placeholder-camp.svg",
-        status: "upcoming"
-    })).filter(camp => camp.name && camp.name.trim() !== "" && !hasLink(camp.name))
+    return dataRows.map((row, index) => {
+        // Extract main image and potential gallery from column 8 (Index 8)
+        let mainImage = "";
+        let galleryImages: string[] = [];
+
+        if (row[8]) {
+            const parts = row[8].split(',').map((s: string) => s.trim()).filter((s: string) => s);
+            if (parts.length > 0) {
+                mainImage = formatGoogleDriveUrl(parts[0]) || "";
+                // If there were comma-separated values, add the rest to gallery
+                if (parts.length > 1) {
+                    galleryImages.push(...parts.slice(1).map((url: string) => formatGoogleDriveUrl(url)));
+                }
+            }
+        }
+
+        // Check for additional columns for gallery images (Index 9+)
+        const extraColumns = row.slice(9);
+        extraColumns.forEach((col: any) => {
+            if (typeof col === 'string' && col.trim() !== "") {
+                const url = formatGoogleDriveUrl(col);
+                if (url) galleryImages.push(url);
+            }
+        });
+
+        // If no main image found, use placeholder
+        if (!mainImage) mainImage = "/placeholder-camp.svg";
+
+        return {
+            id: `camp-v-${index}`,
+            name: row[0] || "",
+            location: row[1] || "",
+            district: row[2] || "",
+            date: row[3] || "",
+            time: row[4] || "",
+            description: row[5] || "",
+            organizer: row[6] || "",
+            contact: row[7] || "",
+            imageUrl: mainImage,
+            gallery: galleryImages, // Added gallery support
+            status: "upcoming"
+        };
+    }).filter(camp => camp.name && camp.name.trim() !== "" && !hasLink(camp.name))
 }
 
 /**

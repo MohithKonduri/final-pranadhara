@@ -2,13 +2,13 @@
 
 export const dynamic = "force-dynamic"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminMobileNav } from "@/components/admin-mobile-nav"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { db, auth } from "@/lib/firebase"
-import { collection, getDocs, query, where, addDoc } from "firebase/firestore"
+import { collection, getDocs, query, where } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { BarChart3, Users, AlertCircle, TrendingUp } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -25,32 +25,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    // Check admin session
-    const adminSession = localStorage.getItem("adminSession")
-    if (!adminSession) {
-      router.push("/admin/login")
-      return
-    }
-
-    // Wait for Firebase Auth to initialize
-    const unsubscribe = onAuthStateChanged(auth, (user: any) => {
-      if (user) {
-        fetchStats()
-      } else {
-        // If localStorage exists but Firebase Auth fails, it might be loading or session expired
-        // But usually onAuthStateChanged fires with null only if definitely signed out 
-        // or initial load. 
-        // We'll let the loader spin until we get a user, or if we timeout?
-        // Actually, if we are here and user is null, we can't fetch data anyway due to rules.
-        // So we just wait.
-      }
-    })
-
-    return () => unsubscribe()
-  }, [router])
-
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       if (!db) {
         setError("Firebase not initialized")
@@ -60,7 +35,7 @@ export default function AdminDashboard() {
 
       // Get all donors
       const donorsSnapshot = await getDocs(collection(db, "donors"))
-      const donors = donorsSnapshot.docs.map((doc: any) => doc.data() as Donor)
+      const donors = donorsSnapshot.docs.map((doc) => doc.data() as Donor)
 
       // Count available donors
       const availableDonors = donors.filter((d: Donor) => d.isAvailable).length
@@ -91,7 +66,32 @@ export default function AdminDashboard() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    // Check admin session
+    const adminSession = localStorage.getItem("adminSession")
+    if (!adminSession) {
+      router.push("/admin/login")
+      return
+    }
+
+    // Wait for Firebase Auth to initialize
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        fetchStats()
+      } else {
+        // If localStorage exists but Firebase Auth fails, it might be loading or session expired
+        // But usually onAuthStateChanged fires with null only if definitely signed out 
+        // or initial load. 
+        // We'll let the loader spin until we get a user, or if we timeout?
+        // Actually, if we are here and user is null, we can't fetch data anyway due to rules.
+        // So we just wait.
+      }
+    })
+
+    return () => unsubscribe()
+  }, [router, fetchStats])
 
 
 

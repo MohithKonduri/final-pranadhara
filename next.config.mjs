@@ -26,6 +26,7 @@ const nextConfig = {
     staticPageGenerationTimeout: 180,
     output: 'standalone',
     // Enable experimental features for faster compilation
+    outputFileTracingRoot: process.cwd(),
     experimental: {
         optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
     },

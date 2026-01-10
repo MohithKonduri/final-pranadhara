@@ -125,3 +125,49 @@ export async function getEmergencyRequests(status = "open") {
     throw error
   }
 }
+
+export async function getHomeStats() {
+  try {
+    const { getCountFromServer } = await import("firebase/firestore")
+
+    const donorsColl = collection(db, "donors")
+    const requestsColl = collection(db, "emergencyRequests")
+
+    const donorsSnap = await getCountFromServer(donorsColl)
+    const requestsSnap = await getCountFromServer(query(requestsColl, where("status", "in", ["fulfilled", "closed"])))
+
+    return {
+      activeDonors: donorsSnap.data().count,
+      livesSaved: requestsSnap.data().count,
+    }
+  } catch (error) {
+    console.error("Error fetching home stats:", error)
+    return {
+      activeDonors: 0,
+      livesSaved: 0
+    }
+  }
+}
+
+export async function getBloodGroupStats() {
+  try {
+    const donorsSnapshot = await getDocs(collection(db, "donors"))
+    const stats: Record<string, number> = {
+      "O+": 0, "O-": 0, "A+": 0, "A-": 0, "B+": 0, "B-": 0, "AB+": 0, "AB-": 0
+    }
+
+    let total = 0
+    donorsSnapshot.forEach((doc) => {
+      const data = doc.data()
+      if (data.bloodGroup && stats[data.bloodGroup] !== undefined) {
+        stats[data.bloodGroup]++
+        total++
+      }
+    })
+
+    return { stats, total }
+  } catch (error) {
+    console.error("Error fetching blood group stats:", error)
+    return { stats: {}, total: 0 }
+  }
+}

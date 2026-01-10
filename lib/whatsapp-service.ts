@@ -19,8 +19,7 @@ export async function sendWhatsAppMessage(
   phoneNumber: string,
   message: string
 ): Promise<{ success: boolean; error?: string }> {
-  const success = await sendWhatsApp({ to: phoneNumber, body: message })
-  return { success, error: success ? undefined : "Twilio WhatsApp failed" }
+  return await sendWhatsApp({ to: phoneNumber, body: message })
 }
 
 export async function sendBulkWhatsAppMessages(
@@ -30,12 +29,12 @@ export async function sendBulkWhatsAppMessages(
   const results = { success: 0, failed: 0, errors: [] as any[] }
 
   for (const recipient of recipients) {
-    const success = await sendWhatsApp({ to: recipient.phoneNumber, body: recipient.message })
-    if (success) {
+    const result = await sendWhatsApp({ to: recipient.phoneNumber, body: recipient.message })
+    if (result.success) {
       results.success++
     } else {
       results.failed++
-      results.errors.push({ phoneNumber: recipient.phoneNumber, error: "Twilio WhatsApp failed" })
+      results.errors.push({ phoneNumber: recipient.phoneNumber, error: result.error || "Twilio WhatsApp failed" })
     }
   }
 

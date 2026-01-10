@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react"
 import { auth } from "@/lib/firebase"
+import { User as FirebaseUser } from "firebase/auth"
 import { User } from "lucide-react"
 
 export function DashboardHeader() {
   const [userName, setUserName] = useState("")
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((user) => {
+    const unsubscribe = auth.onAuthStateChanged((user: FirebaseUser | null) => {
       if (user) {
         setUserName(user.email?.split("@")[0] || "User")
       }

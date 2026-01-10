@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic"
 
-import { useEffect, useState, Fragment } from "react"
+import { useEffect, useState, Fragment, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminMobileNav } from "@/components/admin-mobile-nav"
@@ -55,23 +55,7 @@ export default function AdminDonorsPage() {
     "Vikarabad", "Wanaparthy", "Warangal Urban", "Warangal Rural", "Yadadri Bhuvanagiri"
   ]
 
-  useEffect(() => {
-    const adminSession = localStorage.getItem("adminSession")
-    if (!adminSession) {
-      router.push("/admin/login")
-      return
-    }
-
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        fetchData()
-      }
-    })
-
-    return () => unsubscribe()
-  }, [router])
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true)
     setError(null)
 
@@ -110,7 +94,23 @@ export default function AdminDonorsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    const adminSession = localStorage.getItem("adminSession")
+    if (!adminSession) {
+      router.push("/admin/login")
+      return
+    }
+
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        fetchData()
+      }
+    })
+
+    return () => unsubscribe()
+  }, [router, fetchData])
 
   // Filter donors based on search and filter criteria
   useEffect(() => {

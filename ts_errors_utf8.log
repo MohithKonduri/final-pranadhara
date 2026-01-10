@@ -1,0 +1,13 @@
+﻿app/camps/page.tsx(137,14): error TS2304: Cannot find name 'Dialog'.
+app/camps/page.tsx(137,58): error TS7006: Parameter 'open' implicitly has an 'any' type.
+app/camps/page.tsx(138,18): error TS2304: Cannot find name 'DialogContent'.
+app/camps/page.tsx(139,22): error TS2304: Cannot find name 'DialogHeader'.
+app/camps/page.tsx(140,26): error TS2304: Cannot find name 'DialogTitle'.
+app/camps/page.tsx(140,60): error TS2304: Cannot find name 'DialogTitle'.
+app/camps/page.tsx(141,26): error TS2304: Cannot find name 'DialogDescription'.
+app/camps/page.tsx(143,27): error TS2304: Cannot find name 'DialogDescription'.
+app/camps/page.tsx(144,23): error TS2304: Cannot find name 'DialogHeader'.
+app/camps/page.tsx(196,19): error TS2304: Cannot find name 'DialogContent'.
+app/camps/page.tsx(197,15): error TS2304: Cannot find name 'Dialog'.
+components/dashboard-header.tsx(11,50): error TS7006: Parameter 'user' implicitly has an 'any' type.
+lib/whatsapp-service.ts(23,12): error TS2322: Type '{ success: boolean; error?: string | undefined; }' is not assignable to type 'boolean'.

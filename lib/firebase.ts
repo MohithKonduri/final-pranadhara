@@ -1,6 +1,6 @@
 import { initializeApp, getApps } from "firebase/app"
-import { getAuth } from "firebase/auth"
-import { getFirestore } from "firebase/firestore"
+import { getAuth, Auth } from "firebase/auth"
+import { getFirestore, Firestore } from "firebase/firestore"
 
 const firebaseConfig = {
   apiKey: "AIzaSyByg5rUllXOg6c3BG5Evkh9Ux7cNOhvqX0",
@@ -13,8 +13,8 @@ const firebaseConfig = {
 }
 
 let firebaseApp: any = null
-let firebaseAuth: any = null
-let firebaseDb: any = null
+let firebaseAuth: Auth | null = null
+let firebaseDb: Firestore | null = null
 
 function initializeFirebase() {
   if (firebaseApp) return { app: firebaseApp, auth: firebaseAuth, db: firebaseDb }
@@ -34,21 +34,21 @@ function initializeFirebase() {
 }
 
 // Initialize lazily - only when first accessed
-let _auth: any = null
-let _db: any = null
+let _auth: Auth | undefined
+let _db: Firestore | undefined
 
-function getAuthInstance() {
+function getAuthInstance(): Auth {
   if (!_auth) {
     const { auth } = initializeFirebase()
-    _auth = auth
+    _auth = auth!
   }
   return _auth
 }
 
-function getDbInstance() {
+function getDbInstance(): Firestore {
   if (!_db) {
     const { db } = initializeFirebase()
-    _db = db
+    _db = db!
   }
   return _db
 }

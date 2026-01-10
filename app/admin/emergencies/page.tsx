@@ -2,7 +2,7 @@
 
 export const dynamic = "force-dynamic"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { AdminSidebar } from "@/components/admin-sidebar"
 import { AdminMobileNav } from "@/components/admin-mobile-nav"
@@ -22,6 +22,18 @@ export default function AdminEmergenciesPage() {
 
   const BLOOD_GROUPS = ["O+", "O-", "A+", "A-", "B+", "B-", "AB+", "AB-"]
 
+  const fetchRequests = useCallback(async () => {
+    try {
+      const requestsSnapshot = await getDocs(collection(db, "emergencyRequests"))
+      const requestsList = requestsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as EmergencyRequest)
+      setRequests(requestsList)
+    } catch (error) {
+      console.error("Error fetching requests:", error)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
     const adminSession = localStorage.getItem("adminSession")
     if (!adminSession) {
@@ -36,19 +48,7 @@ export default function AdminEmergenciesPage() {
     })
 
     return () => unsubscribe()
-  }, [router])
-
-  const fetchRequests = async () => {
-    try {
-      const requestsSnapshot = await getDocs(collection(db, "emergencyRequests"))
-      const requestsList = requestsSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }) as EmergencyRequest)
-      setRequests(requestsList)
-    } catch (error) {
-      console.error("Error fetching requests:", error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  }, [router, fetchRequests])
 
   const getRequestDate = (req: any) => {
     const date = req.createdAt || req.timestamp;

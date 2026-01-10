@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
@@ -9,17 +9,19 @@ import { Navbar } from "@/components/navbar"
 import { Footer } from "@/components/footer"
 import { Droplet, Users, Search, AlertCircle, Heart, Calendar, MapPin, Clock, Mail, Phone, Shield } from "lucide-react"
 import { fetchGoogleSheetData, parseCampsData, parseManagementData, formatGoogleDriveUrl } from "@/lib/google-sheets"
+import { getHomeStats } from "@/lib/firestore-utils"
 
 export default function Home() {
   const [camps, setCamps] = useState<any[]>([])
   const [management, setManagement] = useState<any[]>([])
+  const [stats, setStats] = useState({
+    activeDonors: 0,
+    livesSaved: 0,
+    emergencySupport: "24/7"
+  })
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
-    fetchData()
-  }, [])
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       console.log("Fetching home page data from Google Sheets...")
       const apiKey = process.env.NEXT_PUBLIC_GOOGLE_SHEETS_API_KEY
@@ -42,12 +44,24 @@ export default function Home() {
         setManagement(parsedMgmt)
       }
 
+      // Fetch Firestore Stats
+      const liveStats = await getHomeStats()
+      setStats(prev => ({
+        ...prev,
+        activeDonors: liveStats.activeDonors,
+        livesSaved: liveStats.livesSaved
+      }))
+
     } catch (error) {
       console.error("Error fetching data:", error)
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
 
   return (
     <>
@@ -148,22 +162,26 @@ export default function Home() {
           </div>
         </section>
 
-
-
         {/* Stats Section */}
         <section className="py-20 md:py-32 bg-muted/50">
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
               <div>
-                <div className="text-4xl font-bold text-primary mb-2">500+</div>
+                <div className="text-4xl font-bold text-primary mb-2">
+                  {loading ? "..." : `${stats.activeDonors}+`}
+                </div>
                 <p className="text-muted-foreground">Active Donors</p>
               </div>
               <div>
-                <div className="text-4xl font-bold text-primary mb-2">50+</div>
+                <div className="text-4xl font-bold text-primary mb-2">
+                  {loading ? "..." : `${stats.livesSaved}+`}
+                </div>
                 <p className="text-muted-foreground">Lives Saved</p>
               </div>
               <div>
-                <div className="text-4xl font-bold text-primary mb-2">24/7</div>
+                <div className="text-4xl font-bold text-primary mb-2">
+                  {stats.emergencySupport}
+                </div>
                 <p className="text-muted-foreground">Emergency Support</p>
               </div>
             </div>
