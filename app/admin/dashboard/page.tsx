@@ -213,6 +213,27 @@ export default function AdminDashboard() {
                   <Button variant="outline" className="justify-start" onClick={() => router.push("/admin/donors")}>Manage Donors</Button>
                   <Button variant="outline" className="justify-start" onClick={() => router.push("/admin/emergencies")}>Emergency Requests</Button>
                   <Button variant="outline" className="justify-start" onClick={() => router.push("/admin/camps")}>Manage Camps</Button>
+                  <Button
+                    variant="outline"
+                    className="justify-start border-primary/50 text-primary hover:bg-primary/10"
+                    onClick={async () => {
+                      if (!confirm("This will recalculate the 'Active Donors' count from the database and update the home page. Continue?")) return;
+                      try {
+                        const { doc, setDoc, Timestamp } = await import("firebase/firestore");
+                        const statsRef = doc(db, "stats", "general");
+                        await setDoc(statsRef, {
+                          activeDonors: stats.availableDonors, // Use the count we already fetched
+                          lastUpdated: Timestamp.now()
+                        }, { merge: true });
+                        alert("Stats synchronized successfully!");
+                      } catch (err) {
+                        console.error(err);
+                        alert("Failed to sync stats. Check console for details.");
+                      }
+                    }}
+                  >
+                    Sync Home Stats
+                  </Button>
                 </div>
               </CardContent>
             </Card>

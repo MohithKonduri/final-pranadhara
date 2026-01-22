@@ -83,7 +83,7 @@ export default function Home() {
                             src={member.photoUrl || "/placeholder-avatar.svg"}
                             alt={member.name}
                             fill
-                            className="object-contain"
+                            className="object-cover object-top"
                             unoptimized
                             referrerPolicy="no-referrer"
                           />

@@ -108,8 +108,8 @@ export default function CampsPage() {
         try {
             const campData = {
                 ...formData,
-                expectedDonors: formData.expectedDonors ? parseInt(formData.expectedDonors) : undefined,
-                actualDonors: formData.actualDonors ? parseInt(formData.actualDonors) : undefined,
+                expectedDonors: formData.expectedDonors ? parseInt(formData.expectedDonors) : null,
+                actualDonors: formData.actualDonors ? parseInt(formData.actualDonors) : null,
                 updatedAt: new Date().toISOString(),
             }
 
@@ -483,8 +483,8 @@ export default function CampsPage() {
                                                 <div className="flex items-center gap-2 text-sm">
                                                     <Users className="h-4 w-4" />
                                                     <span>
-                                                        {camp.actualDonors !== undefined ? `${camp.actualDonors} donors` :
-                                                            camp.expectedDonors !== undefined ? `Expected: ${camp.expectedDonors}` :
+                                                        {camp.actualDonors != null ? `${camp.actualDonors} donors` :
+                                                            camp.expectedDonors != null ? `Expected: ${camp.expectedDonors}` :
                                                                 "No donor count"}
                                                     </span>
                                                 </div>
