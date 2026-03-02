@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { db, auth } from "@/lib/firebase"
-import { collection, getDocs, query, where, updateDoc, doc } from "firebase/firestore"
+import { collection, getDocs, query, where, updateDoc, doc, addDoc } from "firebase/firestore"
 import { onAuthStateChanged } from "firebase/auth"
 import { Download, Droplet, MapPin, Search, Filter, Check, X } from "lucide-react"
 import type { Donor } from "@/lib/types"
@@ -154,6 +154,36 @@ export default function AdminDonorsPage() {
       setReferrals(prev => prev.map(ref =>
         ref.id === referralId ? { ...ref, verificationStatus: status } : ref
       ))
+
+      if (status === "verified") {
+        const referral = referrals.find(r => r.id === referralId)
+        if (referral) {
+          const newDonorData: Omit<Donor, "id"> = {
+            name: referral.fullName,
+            rollNumber: `REF-${Date.now().toString().slice(-6)}`, // generate a mock roll number for referred donors
+            email: referral.email || "",
+            phone: referral.mobileNumber,
+            bloodGroup: referral.bloodGroup as Donor["bloodGroup"],
+            district: referral.area,
+            department: "Referred Donor",
+            year: "—",
+            section: "—",
+            area: referral.area,
+            isAvailable: referral.willingToDonate,
+            lastDonationDate: undefined,
+            donationStatus: "Available",
+            whatsappNumber: referral.mobileNumber,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          }
+
+          const docRef = await addDoc(collection(db, "donors"), newDonorData)
+          const newDonor: Donor = { id: docRef.id, ...newDonorData }
+
+          setDonors(prev => [...prev, newDonor])
+          setFilteredDonors(prev => [...prev, newDonor])
+        }
+      }
     } catch (error) {
       console.error("Error updating referral status:", error)
       alert("Failed to update status")

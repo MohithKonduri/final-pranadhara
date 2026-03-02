@@ -51,19 +51,20 @@ const DISTRICTS = [
 ]
 
 const DEPARTMENTS = [
-  "Computer Science",
-  "Electronics & Communication",
-  "Mechanical",
-  "Civil",
-  "Electrical",
+  "Computer Science and Engineering",
+  "Computer Science and Engineering (AIML)",
+  "Computer Science and Engineering (Data Science)",
   "Information Technology",
-  "Aerospace",
-  "Biotechnology",
-  "Chemical",
-  "Other"
+  "Artificial Intelligence and Machine Learning",
+  "Artificial Intelligence and Data Science",
+  "Electronics and Communication Engineering",
+  "Electrical and Electronics Engineering",
+  "Mechanical Engineering",
+  "Civil Engineering",
+  "Electronics and Instrumentation Engineering",
 ]
 
-const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year", "Masters", "PhD"]
+const YEARS = ["1st Year", "2nd Year", "3rd Year", "4th Year"]
 const SECTIONS = ["A", "B", "C", "D"]
 
 export function RegisterForm() {
