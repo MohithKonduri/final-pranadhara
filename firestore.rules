@@ -1,51 +1,55 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Admin permissions (if you have an admins collection)
+
+    // Admin check: admin doc must exist with the user's Firebase Auth UID as the document ID.
+    // This works when admins are created via setDoc(doc(db, "admins", uid), ...) 
+    // i.e. the Firebase Auth UID is the document ID.
     function isAdmin() {
-      return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     // Donors collection
     match /donors/{userId} {
-      allow read: if true; // Public can read count
-      allow create: if request.auth != null; 
-      allow update: if request.auth != null && request.auth.uid == userId; // Users update their own profile
+      allow read: if true; // Public can read donor list
+      allow create: if request.auth != null;
+      allow update: if request.auth != null && (request.auth.uid == userId || isAdmin());
       allow delete: if isAdmin();
     }
 
-    // Referrals collection (NEW)
+    // Referrals collection
     match /referrals/{referralId} {
-      // Allow authenticated donors to create referrals
+      // Any authenticated user can submit a referral
       allow create: if request.auth != null;
-      // Allow admins to read/write all referrals
+      // Admins can read and manage all referrals
       allow read, write: if isAdmin();
-      // Allow users to read referrals they created
+      // Regular users can only read their own referrals
       allow read: if request.auth != null && resource.data.referredByUserId == request.auth.uid;
     }
 
     // Emergency Requests
     match /emergencyRequests/{requestId} {
-      allow read: if true; // Public can see active requests
-      allow create: if true; // Anyone can create an emergency request
+      allow read: if true;
+      allow create: if true;
       allow update, delete: if isAdmin();
     }
-    
-    // Admins
+
     // Camps (Public Read, Admin Write)
     match /camps/{campId} {
       allow read: if true;
       allow write: if isAdmin();
     }
-    
-    // Admins (Public Read for Team Page, Admin Write)
-    match /admins/{userId} {
+
+    // Admins Collection
+    // Public read allows the team page to display admin/team data.
+    // Only admins can write (create/update/delete other admins).
+    match /admins/{adminId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // Public Stats (for non-logged in users)
+    // Public Stats
     match /stats/{document=**} {
       allow read: if true;
       allow write: if request.auth != null;
